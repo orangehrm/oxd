@@ -72,6 +72,8 @@
           >
             <oxd-icon-button
               :name="dropdownOpen ? 'oxd-chevron-up' : 'oxd-chevron-down'"
+              :aria-label="$vt('Show options')"
+              :aria-expanded="dropdownOpen ? 'true' : 'false'"
               size="xxx-small"
               class="oxd-select-dropdown-trigger"
               :class="{'cursor-default': readonly}"
@@ -96,6 +98,7 @@
         v-for="(option, i) in computedOptions"
         :key="option.id"
         :class="optionClasses[i]"
+        :selected="option._selected"
         :disabled="option._disabled || option._selected"
         :ref="`option-${i}`"
         @select="onSelect(option)"

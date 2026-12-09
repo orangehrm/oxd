@@ -7,6 +7,10 @@
       :value="inputValue"
       :disabled="disabled"
       :readonly="readonly"
+      popup-role="listbox"
+      :dropdownOpened="dropdownOpen"
+      :listboxId="listboxId"
+      :activeOptionId="activeOptionId"
       @blur="onBlur"
       @input="onSearch"
       @clear="onClear"
@@ -36,6 +40,7 @@
 
     <oxd-autocomplete-dropdown
       v-if="dropdownOpen"
+      :id="listboxId"
       :class="dropdownClasses"
       :loading="loading"
       :empty="computedOptions.length === 0"
@@ -44,6 +49,8 @@
       <oxd-autocomplete-option
         v-for="(option, i) in computedOptions"
         :key="option.id"
+        :id="optionId(i)"
+        :selected="i === pointer"
         :class="optionClasses[i]"
         :disabled="option._disabled || option._selected"
         @select="onSelect(option)"
@@ -80,6 +87,7 @@ import AutocompleteChips from '@orangehrm/oxd/core/components/Input/Autocomplete
 import useSanitize from '../../../../composables/useSanitize';
 import dropdownDirectionDirective from '../../../../directives/dropdown-direction';
 import translateMixin from '../../../../mixins/translate';
+import {uuid} from '../../../../mixins/uuid';
 
 export default defineComponent({
   name: 'oxd-autocomplete-input',
@@ -96,7 +104,7 @@ export default defineComponent({
     'dropdown-direction': dropdownDirectionDirective,
   },
 
-  mixins: [navigationMixin, eventsMixin, translateMixin],
+  mixins: [navigationMixin, eventsMixin, translateMixin, uuid],
 
   emits: [
     'update:modelValue',
@@ -158,6 +166,16 @@ export default defineComponent({
   },
 
   computed: {
+    // aria-controls and aria-activedescendant have to point at ids that
+    // really exist, so the listbox and every option get one per instance.
+    listboxId(): string {
+      return `oxd-autocomplete-listbox-${this.cid}`;
+    },
+    activeOptionId(): string | null {
+      return this.dropdownOpen && this.pointer >= 0
+        ? this.optionId(this.pointer)
+        : null;
+    },
     showChips(): boolean {
       return Array.isArray(this.modelValue || []) && this.multiple;
     },
@@ -237,6 +255,9 @@ export default defineComponent({
   },
 
   methods: {
+    optionId(index: number): string {
+      return `oxd-autocomplete-listbox-${this.cid}-option-${index}`;
+    },
     onSearch($event: Event) {
       const searchTerm = ($event.target as HTMLInputElement).value;
       this.searchTerm = searchTerm;

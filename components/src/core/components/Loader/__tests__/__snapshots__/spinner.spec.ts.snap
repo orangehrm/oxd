@@ -1,13 +1,13 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Loader > Spinner.vue renders OXD Spinner 1`] = `
-<div class="oxd-loading-spinner-container">
-  <div class="oxd-loading-spinner"></div>
+<div class="oxd-loading-spinner-container" role="status">
+  <div class="oxd-loading-spinner" aria-hidden="true"></div><span class="oxd-loading-spinner-text"></span>
 </div>
 `;
 
 exports[`Loader > Spinner.vue should renders OXD Spinner with container 1`] = `
-<div class="oxd-loading-spinner-container--block">
-  <div class="oxd-loading-spinner"></div>
+<div class="oxd-loading-spinner-container--block" role="status">
+  <div class="oxd-loading-spinner" aria-hidden="true"></div><span class="oxd-loading-spinner-text"></span>
 </div>
 `;
