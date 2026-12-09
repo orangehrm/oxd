@@ -246,9 +246,13 @@ describe('InputField.vue', () => {
     );
   });
 
-  const mountField = (props: Record<string, unknown>) =>
+  const mountField = (
+    props: Record<string, unknown>,
+    attrs: Record<string, unknown> = {},
+  ) =>
     mount(InputField, {
       props,
+      attrs,
       global: {provide: {[formKey as symbol]: mockFormAPI}},
     });
 
@@ -296,6 +300,31 @@ describe('InputField.vue', () => {
       expect(label.attributes('id')).toBeTruthy();
     },
   );
+
+  it.each(['checkboxgroup', 'radiogroup', 'radiopillgroup'])(
+    'keeps a role the consumer passes to a %s',
+    type => {
+      const wrapper = mountField(
+        {label: 'Gender', type, options: [], name: 'gender'},
+        {role: 'radiogroup'},
+      );
+      expect(wrapper.find('[role="group"]').exists()).toBe(false);
+      const group = wrapper.find('[role="radiogroup"]');
+      expect(group.exists()).toBe(true);
+      // the label still names the element carrying the consumer's role
+      expect(group.attributes('aria-labelledby')).toBe(
+        wrapper.find('label').attributes('id'),
+      );
+    },
+  );
+
+  it('keeps a role the consumer passes to a single control', () => {
+    const wrapper = mountField(
+      {label: 'Search', type: 'input'},
+      {role: 'searchbox'},
+    );
+    expect(wrapper.find('input').attributes('role')).toBe('searchbox');
+  });
 
   it('does not apply group semantics to a single control', () => {
     const wrapper = mountField({label: 'First Name', type: 'input'});

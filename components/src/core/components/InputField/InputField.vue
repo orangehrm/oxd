@@ -22,7 +22,7 @@
       :is="component"
       v-bind="$attrs"
       :id="resolvedId"
-      :role="isGroup ? 'group' : null"
+      :role="controlRole"
       :aria-labelledby="labelledBy"
       :aria-invalid="hasError || null"
       :aria-describedby="describedBy"
@@ -427,6 +427,15 @@ export default defineComponent({
       // by reference to that label; a plain control is named by its native
       // <label for>, which an inherited aria-labelledby would override.
       return this.isGroup || this.isFile || this.isSelect ? this.labelId : null;
+    },
+    // $attrs is bound before this, so an explicit role would erase one the
+    // consumer passed - radiogroup for a radio set, say, which is more precise
+    // than the generic group. Keep the consumer's role for every type, the
+    // same way an inherited aria-labelledby is kept above; groups otherwise
+    // default to group.
+    controlRole(): string | null {
+      const inherited = this.$attrs.role as string | undefined;
+      return inherited ?? (this.isGroup ? 'group' : null);
     },
     // checkboxgroup/radiogroup/radiopillgroup hand each member its own
     // `${id}_${option.id}`, so no element owns resolvedId. Naming them with
