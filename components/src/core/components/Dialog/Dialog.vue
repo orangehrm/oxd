@@ -8,6 +8,8 @@
           v-focus-trap
           role="dialog"
           aria-modal="true"
+          :aria-labelledby="labelledBy"
+          :aria-label="ariaLabel"
           @keyup="onEscape"
           @click="onClickSheet"
         >
@@ -73,6 +75,19 @@ export default defineComponent({
       type: Boolean,
       default: true,
     },
+    // A dialog needs an accessible name or screen readers announce only
+    // "dialog". Prefer titleId: the id of the dialog's own visible heading,
+    // which names it with exactly what a sighted user reads. Use ariaLabel
+    // only when there is no visible title to point at. If both are given,
+    // aria-labelledby wins, per the accessible name computation.
+    titleId: {
+      type: String,
+      default: null,
+    },
+    ariaLabel: {
+      type: String,
+      default: null,
+    },
   },
 
   computed: {
@@ -81,6 +96,15 @@ export default defineComponent({
         'oxd-dialog-sheet': true,
         'oxd-dialog-sheet--shadow': this.shadow,
       };
+    },
+    // $attrs is bound before this, so an explicit binding would erase a
+    // consumer's own aria-labelledby. Fall back to it when titleId is unset.
+    labelledBy(): string | null {
+      return (
+        this.titleId ||
+        (this.$attrs['aria-labelledby'] as string | undefined) ||
+        null
+      );
     },
     computedTransition(): string {
       return this.withTransition ? 'fade' : '';

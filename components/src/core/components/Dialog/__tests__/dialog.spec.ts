@@ -70,4 +70,40 @@ describe('Dialog > Dialog.vue', () => {
       wrapper.find('.oxd-dialog-close-button').attributes('aria-label'),
     ).toBe('Close');
   });
+  it('names the dialog from titleId', () => {
+    const wrapper = mount(Dialog, {props: {titleId: 'confirm-title'}});
+    expect(wrapper.find('[role="dialog"]').attributes('aria-labelledby')).toBe(
+      'confirm-title',
+    );
+  });
+
+  it('names the dialog from ariaLabel when there is no visible title', () => {
+    const wrapper = mount(Dialog, {props: {ariaLabel: 'Confirm deletion'}});
+    expect(wrapper.find('[role="dialog"]').attributes('aria-label')).toBe(
+      'Confirm deletion',
+    );
+  });
+
+  it('still accepts aria-label written as an attribute', () => {
+    const wrapper = mount(Dialog, {attrs: {'aria-label': 'Confirm'}});
+    expect(wrapper.find('[role="dialog"]').attributes('aria-label')).toBe(
+      'Confirm',
+    );
+  });
+
+  it('prefers titleId over an inherited aria-labelledby', () => {
+    const wrapper = mount(Dialog, {
+      props: {titleId: 'own-title'},
+      attrs: {'aria-labelledby': 'other'},
+    });
+    expect(wrapper.find('[role="dialog"]').attributes('aria-labelledby')).toBe(
+      'own-title',
+    );
+  });
+
+  it('emits no naming attributes when given none', () => {
+    const dialog = mount(Dialog, {props: {}}).find('[role="dialog"]');
+    expect(dialog.attributes('aria-labelledby')).toBeUndefined();
+    expect(dialog.attributes('aria-label')).toBeUndefined();
+  });
 });

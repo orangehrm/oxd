@@ -528,3 +528,107 @@ describe('AutocompleteInput.vue', () => {
     expect(wrapper.vm.computedOptions.length).toEqual(2);
   });
 });
+
+describe('AutocompleteInput.vue combobox semantics', () => {
+  const openWith = async (wrapper: ReturnType<typeof mount>, pointer = -1) => {
+    await wrapper.setData({
+      dropdownOpen: true,
+      loading: false,
+      searchTerm: 'e',
+      options,
+      pointer,
+    });
+  };
+
+  it('exposes the input as a collapsed combobox while closed', () => {
+    const wrapper = mount(AutocompleteInput, {
+      props: {createOptions: syncFunction},
+    });
+    const input = wrapper.find('input');
+    expect(input.attributes('role')).toBe('combobox');
+    expect(input.attributes('aria-autocomplete')).toBe('list');
+    expect(input.attributes('aria-haspopup')).toBe('listbox');
+    expect(input.attributes('aria-expanded')).toBe('false');
+    // no dangling references to a listbox that is not rendered
+    expect(input.attributes('aria-controls')).toBeUndefined();
+    expect(input.attributes('aria-activedescendant')).toBeUndefined();
+  });
+
+  it('points aria-controls at the rendered listbox when open', async () => {
+    const wrapper = mount(AutocompleteInput, {
+      props: {createOptions: syncFunction},
+    });
+    await openWith(wrapper);
+    const input = wrapper.find('input');
+    const listbox = wrapper.find('[role="listbox"]');
+    expect(input.attributes('aria-expanded')).toBe('true');
+    expect(listbox.attributes('id')).toBeTruthy();
+    expect(input.attributes('aria-controls')).toBe(listbox.attributes('id'));
+    expect(input.attributes('aria-activedescendant')).toBeUndefined();
+  });
+
+  it('follows the highlighted option with aria-activedescendant', async () => {
+    const wrapper = mount(AutocompleteInput, {
+      props: {createOptions: syncFunction},
+    });
+    await openWith(wrapper);
+    await wrapper.find('input').trigger('keydown', {key: 'ArrowDown'});
+    await wrapper.find('input').trigger('keydown', {key: 'ArrowDown'});
+
+    const opts = wrapper.findAll('[role="option"]');
+    const ids = opts.map(o => o.attributes('id'));
+    expect(new Set(ids).size).toBe(options.length);
+    expect(wrapper.find('input').attributes('aria-activedescendant')).toBe(
+      ids[1],
+    );
+    expect(opts.map(o => o.attributes('aria-selected'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+  });
+
+  it('gives each instance its own listbox id', async () => {
+    const a = mount(AutocompleteInput, {props: {createOptions: syncFunction}});
+    const b = mount(AutocompleteInput, {props: {createOptions: syncFunction}});
+    await openWith(a);
+    await openWith(b);
+    expect(a.find('[role="listbox"]').attributes('id')).not.toBe(
+      b.find('[role="listbox"]').attributes('id'),
+    );
+  });
+
+  it('keeps id and aria attributes from the field on the input', () => {
+    const wrapper = mount(AutocompleteInput, {
+      props: {createOptions: syncFunction},
+      attrs: {id: 'field-1', 'aria-describedby': 'hint-1'},
+    });
+    const input = wrapper.find('input');
+    expect(input.attributes('id')).toBe('field-1');
+    expect(input.attributes('aria-describedby')).toBe('hint-1');
+  });
+
+  it('names the clear button', () => {
+    const wrapper = mount(AutocompleteInput, {
+      props: {
+        createOptions: syncFunction,
+        modelValue: {id: 1, label: 'HR Admin'},
+      },
+    });
+    expect(
+      wrapper
+        .find('[data-test="autocompleteSelectClearIcon"]')
+        .attributes('aria-label'),
+    ).toBe('Clear');
+  });
+});
+
+describe('AutocompleteTextInput.vue without popupRole', () => {
+  it('claims no combobox semantics unless a caller opts in', () => {
+    const wrapper = mount(AutocompleteTextInput, {props: {}});
+    const input = wrapper.find('input');
+    expect(input.attributes('role')).toBeUndefined();
+    expect(input.attributes('aria-expanded')).toBeUndefined();
+    expect(input.attributes('aria-haspopup')).toBeUndefined();
+  });
+});

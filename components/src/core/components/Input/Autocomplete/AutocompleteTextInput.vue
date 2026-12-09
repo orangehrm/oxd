@@ -25,6 +25,14 @@
         :disabled="disabled"
         :readonly="readonly"
         :placeholder="placeholder"
+        :role="popupRole ? 'combobox' : null"
+        :aria-autocomplete="popupRole ? 'list' : null"
+        :aria-haspopup="popupRole"
+        :aria-expanded="popupRole ? (dropdownOpened ? 'true' : 'false') : null"
+        :aria-controls="popupRole && dropdownOpened ? listboxId : null"
+        :aria-activedescendant="
+          popupRole && dropdownOpened ? activeOptionId : null
+        "
         @keyup.page-down="onPageDown"
         @keyup.page-up="onPageUp"
         :style="style"
@@ -38,6 +46,7 @@
         class="oxd-autocomplete-text-input--clear"
         data-test="autocompleteSelectClearIcon"
         name="x"
+        :aria-label="$vt('Clear')"
         @click="onClear"
       />
     </div>
@@ -47,6 +56,7 @@
 <script lang="ts">
 import {defineComponent} from 'vue';
 import Icon from '@orangehrm/oxd/core/components/Button/Icon.vue';
+import translateMixin from '../../../../mixins/translate';
 
 export default defineComponent({
   name: 'oxd-autocomplete-text-input',
@@ -57,6 +67,8 @@ export default defineComponent({
   components: {
     'oxd-icon': Icon,
   },
+
+  mixins: [translateMixin],
 
   props: {
     style: {
@@ -79,6 +91,28 @@ export default defineComponent({
       default: false,
     },
     placeholder: {
+      type: String,
+      default: null,
+    },
+    // Combobox semantics, the same opt-in contract as SelectText. Without
+    // them the <input> was a bare text field: a screen reader heard no hint
+    // that typing opens a list of suggestions, and arrowing through them was
+    // silent because nothing tied the highlighted option to the input.
+    // Set popupRole to 'listbox' to turn the pattern on; listboxId and
+    // activeOptionId must then be real ids in the dropdown.
+    popupRole: {
+      type: String,
+      default: null,
+    },
+    dropdownOpened: {
+      type: Boolean,
+      default: false,
+    },
+    listboxId: {
+      type: String,
+      default: null,
+    },
+    activeOptionId: {
       type: String,
       default: null,
     },
