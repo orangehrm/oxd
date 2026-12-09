@@ -24,3 +24,12 @@ let mockNanoidSequence = 0;
 jest.mock('nanoid', () => ({
   nanoid: () => `test-${++mockNanoidSequence}`,
 }));
+
+/**
+ * jsdom does not implement scrollIntoView. Comment.vue calls it after
+ * nextTick when delete mode is enabled, so the TypeError surfaces as an
+ * unhandled rejection that kills the jest worker ("Call retries were
+ * exceeded") instead of failing one test. Stub it so the component can be
+ * exercised; nothing asserts on scrolling.
+ */
+window.HTMLElement.prototype.scrollIntoView = jest.fn();
